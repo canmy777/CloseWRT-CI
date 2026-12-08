@@ -36,6 +36,16 @@ echo "CONFIG_PACKAGE_luci=y" >> ./.config
 echo "CONFIG_LUCI_LANG_zh_Hans=y" >> ./.config
 echo "CONFIG_PACKAGE_luci-theme-$WRT_THEME=y" >> ./.config
 
+#设置默认主题（开机即用）
+mkdir -p ./files/etc/uci-defaults
+cat > ./files/etc/uci-defaults/99-set-default-theme <<EOF
+#!/bin/sh
+uci set luci.main.mediaurlbase='/luci-static/$WRT_THEME'
+uci commit luci
+exit 0
+EOF
+chmod +x ./files/etc/uci-defaults/99-set-default-theme
+
 #引入私有扩展配置
 if [ -f "$GITHUB_WORKSPACE/Config/PRIVATE.txt" ]; then
 	echo "Applying private configurations from PRIVATE.txt..."
