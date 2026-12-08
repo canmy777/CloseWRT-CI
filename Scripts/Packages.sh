@@ -61,7 +61,7 @@ UPDATE_PACKAGE "vantage" "anothaDev/luci-theme-vantage" "main"
 rm -rf ./package/luci-app-gecoosac ./package/gecoosac
 TMP_DIR="$(mktemp -d)"
 git clone --depth=1 --single-branch --branch main "https://github.com/canmy777/luci-app-gecoosac.git" "$TMP_DIR/gecoosac"
-cp -rf "$TMP_DIR/gecoosac/luci-app-gecoosac" "$TMP_DIR/gecoosac/gecoosac" ./package/
+cp -rf "$TMP_DIR/gecoosac/luci-app-gecoosac" "$TMP_DIR/gecoosac/gecoosac" "$TMP_DIR/gecoosac/LICENSE" ./package/  # gecoosac Makefile 的 Build/Prepare 要拷 ../LICENSE，没有会报 cp: cannot stat '../LICENSE'
 rm -rf "$TMP_DIR"
 # fancontrol（master）：fancontrol（守护进程）+ luci-app-fancontrol
 rm -rf ./package/fancontrol ./package/luci-app-fancontrol
