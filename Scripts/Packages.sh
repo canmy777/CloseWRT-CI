@@ -75,6 +75,8 @@ UPDATE_PACKAGE "nikki" "nikkinikki-org/OpenWrt-nikki" "main"
 UPDATE_PACKAGE "openclash" "vernesong/OpenClash" "dev" "pkg"
 UPDATE_PACKAGE "passwall" "Openwrt-Passwall/openwrt-passwall" "main" "pkg"
 UPDATE_PACKAGE "passwall2" "Openwrt-Passwall/openwrt-passwall2" "main" "pkg"
+# Hello World / SSR Plus：只提取 luci-app-ssr-plus；分支用 dev（main 停更在 2024-10，v188；dev 是 v198，持续更新）
+UPDATE_PACKAGE "luci-app-ssr-plus" "fw876/helloworld" "dev" "pkg"
 
 UPDATE_PACKAGE "easytier" "EasyTier/luci-app-easytier" "main"
 UPDATE_PACKAGE "qmodem" "FUjr/QModem" "main"

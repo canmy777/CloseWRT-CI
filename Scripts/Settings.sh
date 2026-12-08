@@ -39,6 +39,7 @@ echo "CONFIG_PACKAGE_luci-app-gecoosac=y" >> ./.config
 echo "CONFIG_PACKAGE_gecoosac=y" >> ./.config
 echo "CONFIG_PACKAGE_fancontrol=y" >> ./.config
 echo "CONFIG_PACKAGE_luci-app-fancontrol=y" >> ./.config
+echo "CONFIG_PACKAGE_luci-app-ssr-plus=y" >> ./.config
 
 #设置默认主题（开机即用）
 mkdir -p ./files/etc/uci-defaults
