@@ -95,17 +95,18 @@ UPDATE_PACKAGE "mt5700m" "LianXia233/luci-app-mt5700m" "main"
 UPDATE_PACKAGE "netmonitor" "LianXia233/luci-app-netmonitor" "main"
 UPDATE_PACKAGE "qmodem-generic" "LianXia233/luci-app-qmodem-generic" "main"
 
-# frp：用 packages master 的 frp 包覆盖 feed 里的 0.51.3，再升到上游最新 0.72.0
-# 24.10 旧 Makefile 的 install 步骤要拷 conf/*_full.ini，但 0.72.0 源码里 .ini 已移到 conf/legacy/，所以必须用 master 的 Makefile 结构，不能只改版本号
+# frp：用 packages master 的 frp 包覆盖 feed 里的 0.51.3，再升到 0.64.0
+# 24.10 旧 Makefile 的 install 步骤要拷 conf/*_full.ini，但 0.64.0 起源码里 .ini 已不在 conf/，所以必须用 master 的 Makefile 结构，不能只改版本号
+# 注：0.72.0/0.71.1 要求 Go >= 1.26，但 24.10 feed 只有 Go 1.23.12，编不过；0.64.0 是 Go 1.23 能编的最新版（go.mod 要求 go 1.23.0）
 FRP_TMP="$(mktemp -d)"
 git clone --depth 1 --filter=blob:none --sparse --single-branch --branch master "https://github.com/immortalwrt/packages.git" "$FRP_TMP"
 git -C "$FRP_TMP" sparse-checkout set net/frp
 rm -rf ./feeds/packages/net/frp ./package/frp
 cp -rf "$FRP_TMP/net/frp" ./package/frp
 rm -rf "$FRP_TMP"
-# 升到 0.72.0（2026-11-04 发布，当前最新）；hash 是 v0.72.0 源码包的 sha256，已核对过
-sed -i 's/^PKG_VERSION:=.*/PKG_VERSION:=0.72.0/' ./package/frp/Makefile
-sed -i 's/^PKG_HASH:=.*/PKG_HASH:=20e2249c2b17cb7624317b0a9a0baed06c80c547d27568d18a32c78e46d79230/' ./package/frp/Makefile
+# 升到 0.64.0；hash 是 v0.64.0 源码包的 sha256，已核对过
+sed -i 's/^PKG_VERSION:=.*/PKG_VERSION:=0.64.0/' ./package/frp/Makefile
+sed -i 's/^PKG_HASH:=.*/PKG_HASH:=c755c0aaeec3999cb259a312f3327db205a834abf0beeb6410dcdc818d9719a4/' ./package/frp/Makefile
 # master 的 Makefile 用相对路径 include golang-package.mk（只在 feeds/packages/net/ 下才对），拷到 ./package/ 后路径失效，改成绝对路径
 sed -i 's|^include \.\./\.\./lang/golang/golang-package\.mk$|include $(TOPDIR)/feeds/packages/lang/golang/golang-package.mk|' ./package/frp/Makefile
 
