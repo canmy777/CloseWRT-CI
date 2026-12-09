@@ -57,18 +57,8 @@ UPDATE_PACKAGE "shadcn" "eamonxg/luci-theme-shadcn" "main"
 UPDATE_PACKAGE "vantage" "anothaDev/luci-theme-vantage" "main"
 
 #集客 AC 控制器与风扇控制（仓库内含多个包，且包名与仓库名重合，UPDATE_PACKAGE 的 pkg 提取会因同名目录冲突丢包，改用临时目录中转）
-# luci-app-gecoosac（main）：luci-app-gecoosac + gecoosac（后端，提供 gecoosac-files/common）
-rm -rf ./package/luci-app-gecoosac ./package/gecoosac
-TMP_DIR="$(mktemp -d)"
-git clone --depth=1 --single-branch --branch main "https://github.com/canmy777/luci-app-gecoosac.git" "$TMP_DIR/gecoosac"
-cp -rf "$TMP_DIR/gecoosac/luci-app-gecoosac" "$TMP_DIR/gecoosac/gecoosac" "$TMP_DIR/gecoosac/LICENSE" ./package/  # gecoosac Makefile 的 Build/Prepare 要拷 ../LICENSE，没有会报 cp: cannot stat '../LICENSE'
-rm -rf "$TMP_DIR"
-# fancontrol（master）：fancontrol（守护进程）+ luci-app-fancontrol
-rm -rf ./package/fancontrol ./package/luci-app-fancontrol
-TMP_DIR="$(mktemp -d)"
-git clone --depth=1 --single-branch --branch master "https://github.com/canmy777/fancontrol.git" "$TMP_DIR/fancontrol"
-cp -rf "$TMP_DIR/fancontrol/fancontrol" "$TMP_DIR/fancontrol/luci-app-fancontrol" ./package/
-rm -rf "$TMP_DIR"
+UPDATE_PACKAGE "gecoosac" "canmy777/luci-app-gecoosac" "main"
+UPDATE_PACKAGE "fancontrol" "https://github.com/canmy777/fancontrol" "master"
 
 UPDATE_PACKAGE "momo" "nikkinikki-org/OpenWrt-momo" "main"
 UPDATE_PACKAGE "nikki" "nikkinikki-org/OpenWrt-nikki" "main"
