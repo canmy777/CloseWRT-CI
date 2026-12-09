@@ -14,7 +14,7 @@ find ./feeds/luci/modules/luci-mod-status/ -type f -name "10_system.js" -exec se
 MTWIFI_SH="./package/mtk/applications/mtwifi-cfg/files/mtwifi.sh"
 if [ -f "$MTWIFI_SH" ]; then
 	#修改默认名称密码
-	sed -i -E "s/ImmortalWrt/$WRT_SSID/g; s/(.*)encryption=none/\1encryption=psk2+ccmp\n\1key=$WRT_WORD/" $MTWIFI_SH
+	sed -i -E "s/ImmortalWrt-2\.4G/QWRT_2.4G/g; s/ImmortalWrt-5G/QWRT_5G/g; s/(.*)encryption=none/\1encryption=psk2+ccmp\n\1key=$WRT_WORD/" $MTWIFI_SH
 fi
 
 MTWIFI_UC="./package/mtk/applications/mtwifi-cfg-ucode/files/lib/wifi/mtwifi.uc"
