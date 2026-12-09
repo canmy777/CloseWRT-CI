@@ -67,6 +67,26 @@ UPDATE_PACKAGE "passwall" "Openwrt-Passwall/openwrt-passwall" "main" "pkg"
 UPDATE_PACKAGE "passwall2" "Openwrt-Passwall/openwrt-passwall2" "main" "pkg"
 # Hello World / SSR Plus：只提取 luci-app-ssr-plus；分支用 dev（main 停更在 2024-10，v188；dev 是 v198，持续更新）
 UPDATE_PACKAGE "luci-app-ssr-plus" "fw876/helloworld" "dev" "pkg"
+# luci-app-frpc-advanced (juzijia)：新版 frp 面板，原生生成 TOML 配置；immortalwrt 自带的 luci-app-frpc 写 INI，配新版 frpc 起不来，所以换这个
+# 注意这个仓库根目录就是包本身，没有子目录，不能用 UPDATE_PACKAGE 的 pkg 提取，要整包拷过去
+FRPC_ADV_TMP="$(mktemp -d)"
+git clone --depth 1 --single-branch --branch main "https://github.com/juzijia/luci-app-frpc.git" "$FRPC_ADV_TMP"
+rm -rf ./package/luci-app-frpc-advanced
+mkdir -p ./package/luci-app-frpc-advanced
+cp -rf "$FRPC_ADV_TMP/Makefile" "$FRPC_ADV_TMP/htdocs" "$FRPC_ADV_TMP/root" "$FRPC_ADV_TMP/po" "$FRPC_ADV_TMP/LICENSE" ./package/luci-app-frpc-advanced/
+rm -rf "$FRPC_ADV_TMP"
+# frpc 二进制（预编译）：最新版 0.72.0 源码编不了（要 Go 1.26，feed 只有 1.23），直接下载官方 arm64 预编译包，解出 frpc 放进 files/，编译时打进固件（/usr/bin/frpc）
+# 目标机 MT7981/MT7986 是 aarch64，用 linux_arm64 包；hash 已核对
+FRPC_BIN_TMP="$(mktemp -d)"
+FRPC_VER="0.72.0"
+FRPC_SHA256="02180b857480302fd934e9ddbd50fe2f73229f99062f88756abc6de9df5e95cf"
+curl -fsSL -o "$FRPC_BIN_TMP/frp.tar.gz" "https://github.com/fatedier/frp/releases/download/v${FRPC_VER}/frp_${FRPC_VER}_linux_arm64.tar.gz" || { echo "frpc download failed"; exit 1; }
+echo "${FRPC_SHA256}  $FRPC_BIN_TMP/frp.tar.gz" | sha256sum -c - || { echo "frpc sha256 mismatch"; exit 1; }
+tar xzf "$FRPC_BIN_TMP/frp.tar.gz" -C "$FRPC_BIN_TMP"
+mkdir -p ./files/usr/bin
+cp -f "$FRPC_BIN_TMP/frp_${FRPC_VER}_linux_arm64/frpc" ./files/usr/bin/frpc
+chmod 755 ./files/usr/bin/frpc
+rm -rf "$FRPC_BIN_TMP"
 
 UPDATE_PACKAGE "easytier" "EasyTier/luci-app-easytier" "main"
 UPDATE_PACKAGE "qmodem" "FUjr/QModem" "main"
