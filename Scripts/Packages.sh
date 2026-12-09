@@ -106,6 +106,8 @@ rm -rf "$FRP_TMP"
 # 升到 0.72.0（2026-11-04 发布，当前最新）；hash 是 v0.72.0 源码包的 sha256，已核对过
 sed -i 's/^PKG_VERSION:=.*/PKG_VERSION:=0.72.0/' ./package/frp/Makefile
 sed -i 's/^PKG_HASH:=.*/PKG_HASH:=20e2249c2b17cb7624317b0a9a0baed06c80c547d27568d18a32c78e46d79230/' ./package/frp/Makefile
+# master 的 Makefile 用相对路径 include golang-package.mk（只在 feeds/packages/net/ 下才对），拷到 ./package/ 后路径失效，改成绝对路径
+sed -i 's|^include \.\./\.\./lang/golang/golang-package\.mk$|include $(TOPDIR)/feeds/packages/lang/golang/golang-package.mk|' ./package/frp/Makefile
 
 #更新软件包版本
 UPDATE_VERSION() {
