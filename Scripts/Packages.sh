@@ -95,6 +95,18 @@ UPDATE_PACKAGE "mt5700m" "LianXia233/luci-app-mt5700m" "main"
 UPDATE_PACKAGE "netmonitor" "LianXia233/luci-app-netmonitor" "main"
 UPDATE_PACKAGE "qmodem-generic" "LianXia233/luci-app-qmodem-generic" "main"
 
+# frp：用 packages master 的 frp 包覆盖 feed 里的 0.51.3，再升到上游最新 0.72.0
+# 24.10 旧 Makefile 的 install 步骤要拷 conf/*_full.ini，但 0.72.0 源码里 .ini 已移到 conf/legacy/，所以必须用 master 的 Makefile 结构，不能只改版本号
+FRP_TMP="$(mktemp -d)"
+git clone --depth 1 --filter=blob:none --sparse --single-branch --branch master "https://github.com/immortalwrt/packages.git" "$FRP_TMP"
+git -C "$FRP_TMP" sparse-checkout set net/frp
+rm -rf ./feeds/packages/net/frp ./package/frp
+cp -rf "$FRP_TMP/net/frp" ./package/frp
+rm -rf "$FRP_TMP"
+# 升到 0.72.0（2026-11-04 发布，当前最新）；hash 是 v0.72.0 源码包的 sha256，已核对过
+sed -i 's/^PKG_VERSION:=.*/PKG_VERSION:=0.72.0/' ./package/frp/Makefile
+sed -i 's/^PKG_HASH:=.*/PKG_HASH:=20e2249c2b17cb7624317b0a9a0baed06c80c547d27568d18a32c78e46d79230/' ./package/frp/Makefile
+
 #更新软件包版本
 UPDATE_VERSION() {
 	local PKG_NAME=$1
