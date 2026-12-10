@@ -15,6 +15,9 @@ MTWIFI_SH="./package/mtk/applications/mtwifi-cfg/files/mtwifi.sh"
 if [ -f "$MTWIFI_SH" ]; then
 	#修改默认名称密码
 	sed -i -E "s/ImmortalWrt-2\.4G/QWRT_2.4G/g; s/ImmortalWrt-5G/QWRT_5G/g; s/(.*)encryption=none/\1encryption=psk2+ccmp\n\1key=$WRT_WORD/" $MTWIFI_SH
+	#固定信道和通道宽度：2.4G 信道 6 / HE40，5G 信道 36 / HE160（国家 CN 已在 mtwifi.sh 里写死）
+	#2.4G 上游默认 channel="auto"，开机会自动挑，固定成 6；5G 的 36/HE160 和 2.4G 的 HE40 已是上游默认值，无需改
+	sed -i 's/channel="auto"/channel="6"/' $MTWIFI_SH
 fi
 
 MTWIFI_UC="./package/mtk/applications/mtwifi-cfg-ucode/files/lib/wifi/mtwifi.uc"
