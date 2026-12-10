@@ -41,6 +41,19 @@ exit 0
 EOF
 chmod +x ./files/etc/uci-defaults/99-set-default-theme
 
+#开机默认启用 Vlmcsd KMS 服务器（含自动激活、允许互联网连接）
+cat > ./files/etc/uci-defaults/98-enable-vlmcsd <<'EOF'
+#!/bin/sh
+uci set vlmcsd.config.enabled='1'
+uci set vlmcsd.config.auto_activate='1'
+uci set vlmcsd.config.internet_access='1'
+uci commit vlmcsd
+/etc/init.d/vlmcsd enable
+/etc/init.d/vlmcsd start
+exit 0
+EOF
+chmod +x ./files/etc/uci-defaults/98-enable-vlmcsd
+
 #引入私有扩展配置
 if [ -f "$GITHUB_WORKSPACE/Config/PRIVATE.txt" ]; then
 	echo "Applying private configurations from PRIVATE.txt..."
