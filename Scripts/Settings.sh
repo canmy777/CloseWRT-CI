@@ -20,14 +20,6 @@ if [ -f "$MTWIFI_SH" ]; then
 	sed -i 's/channel="auto"/channel="6"/' $MTWIFI_SH
 fi
 
-MTWIFI_UC="./package/mtk/applications/mtwifi-cfg-ucode/files/lib/wifi/mtwifi.uc"
-if [ -f "$MTWIFI_UC" ]; then
-	#修改默认名称密码
-	sed -i "s/ImmortalWrt/$WRT_SSID/g; s/\"none\"/\"psk2+ccmp\", \"key\": \"$WRT_WORD\"/" $MTWIFI_UC
-	# 使用对应的用户态组件，避免与旧 Lua 组件同时选中。
-	printf '# CONFIG_PACKAGE_mtwifi-cfg is not set\n# CONFIG_PACKAGE_iwinfo is not set\nCONFIG_PACKAGE_mtwifi-cfg-ucode=y\n' >> .config
-fi
-
 CFG_FILE="./package/base-files/files/bin/config_generate"
 #修改默认IP地址
 sed -i "s/192\.168\.[0-9]*\.[0-9]*/$WRT_IP/g" $CFG_FILE
