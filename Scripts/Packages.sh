@@ -75,6 +75,9 @@ rm -rf ./package/luci-app-frpc-advanced
 mkdir -p ./package/luci-app-frpc-advanced
 cp -rf "$FRPC_ADV_TMP/Makefile" "$FRPC_ADV_TMP/htdocs" "$FRPC_ADV_TMP/root" "$FRPC_ADV_TMP/po" "$FRPC_ADV_TMP/LICENSE" ./package/luci-app-frpc-advanced/
 rm -rf "$FRPC_ADV_TMP"
+# frpc store 默认开启：把 store 路径写进面板的默认 UCI 配置，刷机后 Store 直接能用，不用手动去 LuCI 里填
+# 路径用 /etc/frpc_store.json（掉电不丢，/etc 目录本身就存在，不用再建目录）
+printf "\toption store__path '/etc/frpc_store.json'\n" >> ./package/luci-app-frpc-advanced/root/etc/config/frpc-advanced
 # frpc 二进制（预编译）：最新版 0.72.0 源码编不了（要 Go 1.26，feed 只有 1.23），直接下载官方 arm64 预编译包，解出 frpc 放进 files/，编译时打进固件（/usr/bin/frpc）
 # 目标机 MT7981/MT7986 是 aarch64，用 linux_arm64 包；hash 已核对
 FRPC_BIN_TMP="$(mktemp -d)"
