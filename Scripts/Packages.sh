@@ -58,6 +58,8 @@ UPDATE_PACKAGE "vantage" "anothaDev/luci-theme-vantage" "main"
 
 #集客 AC 控制器与风扇控制（仓库内含多个包，且包名与仓库名重合，UPDATE_PACKAGE 的 pkg 提取会因同名目录冲突丢包，改用临时目录中转）
 UPDATE_PACKAGE "gecoosac" "canmy777/luci-app-gecoosac" "main"
+#源码树自带旧版 fancontrol/luci-app-fancontrol，不删掉 git clone 会因目录已存在而失败，编进去的永远是自带旧版
+rm -rf ./package/fancontrol ./package/luci-app-fancontrol
 UPDATE_PACKAGE "fancontrol" "JiaY-shi/fancontrol" "main"
 
 UPDATE_PACKAGE "momo" "nikkinikki-org/OpenWrt-momo" "main"
