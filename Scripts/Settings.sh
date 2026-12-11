@@ -81,6 +81,7 @@ uci set network.F50V6.reqaddress='try'
 uci set network.F50V6.reqprefix='auto'
 uci set network.F50V6.norelease='1'
 uci set network.F50V6.ip6assign='64'
+uci set network.lan.ip6assign='0'
 uci commit network
 uci set dhcp.F50V6=dhcp
 uci set dhcp.F50V6.interface='F50V6'
@@ -90,6 +91,10 @@ uci set dhcp.F50V6.ra='relay'
 uci set dhcp.F50V6.dhcpv6='relay'
 uci set dhcp.F50V6.ndp='relay'
 uci set dhcp.F50V6.ndproxy_routing='1'
+uci set dhcp.lan.ra='relay'
+uci set dhcp.lan.dhcpv6='relay'
+uci set dhcp.lan.ndp='relay'
+uci set dhcp.lan.ndproxy_routing='1'
 uci commit dhcp
 for z in $(uci show firewall | sed -n "s/^firewall\.\([^.]*\)=zone$/\1/p"); do
 	[ "$(uci get firewall.$z.name 2>/dev/null)" = "wan" ] && {
