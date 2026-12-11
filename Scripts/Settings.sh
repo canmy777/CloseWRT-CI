@@ -68,6 +68,40 @@ exit 0
 EOF
 chmod +x ./files/etc/uci-defaults/97-enable-fancontrol
 
+#添加 F50 上行接口（eth2：IPv4 DHCP + IPv6 DHCPv6，归入 wan 防火墙区域）
+cat > ./files/etc/uci-defaults/96-f50-interfaces <<'EOF'
+#!/bin/sh
+uci set network.F50=interface
+uci set network.F50.proto='dhcp'
+uci set network.F50.device='eth2'
+uci set network.F50V6=interface
+uci set network.F50V6.proto='dhcpv6'
+uci set network.F50V6.device='eth2'
+uci set network.F50V6.reqaddress='try'
+uci set network.F50V6.reqprefix='auto'
+uci set network.F50V6.norelease='1'
+uci set network.F50V6.ip6assign='64'
+uci commit network
+uci set dhcp.F50V6=dhcp
+uci set dhcp.F50V6.interface='F50V6'
+uci set dhcp.F50V6.ignore='0'
+uci set dhcp.F50V6.master='1'
+uci set dhcp.F50V6.ra='relay'
+uci set dhcp.F50V6.dhcpv6='relay'
+uci set dhcp.F50V6.ndp='relay'
+uci set dhcp.F50V6.ndproxy_routing='1'
+uci commit dhcp
+for z in $(uci show firewall | sed -n "s/^firewall\.\([^.]*\)=zone$/\1/p"); do
+	[ "$(uci get firewall.$z.name 2>/dev/null)" = "wan" ] && {
+		uci add_list firewall.$z.network='F50'
+		uci add_list firewall.$z.network='F50V6'
+	}
+done
+uci commit firewall
+exit 0
+EOF
+chmod +x ./files/etc/uci-defaults/96-f50-interfaces
+
 #引入私有扩展配置
 if [ -f "$GITHUB_WORKSPACE/Config/PRIVATE.txt" ]; then
 	echo "Applying private configurations from PRIVATE.txt..."
