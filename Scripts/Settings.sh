@@ -54,6 +54,17 @@ exit 0
 EOF
 chmod +x ./files/etc/uci-defaults/98-enable-vlmcsd
 
+#开机默认启用风扇控制（JiaY-shi/fancontrol，上游默认关闭；温度/PWM 路径自动探测）
+cat > ./files/etc/uci-defaults/97-enable-fancontrol <<'EOF'
+#!/bin/sh
+uci set fancontrol.settings.enabled='1'
+uci commit fancontrol
+/etc/init.d/fancontrol enable
+/etc/init.d/fancontrol start
+exit 0
+EOF
+chmod +x ./files/etc/uci-defaults/97-enable-fancontrol
+
 #引入私有扩展配置
 if [ -f "$GITHUB_WORKSPACE/Config/PRIVATE.txt" ]; then
 	echo "Applying private configurations from PRIVATE.txt..."
