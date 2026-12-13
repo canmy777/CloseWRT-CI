@@ -80,13 +80,22 @@ rm -rf "$FRPC_ADV_TMP"
 # frpc store 默认开启：把 store 路径写进面板的默认 UCI 配置，刷机后 Store 直接能用，不用手动去 LuCI 里填
 # 路径用 /etc/frpc_store.json（掉电不丢，/etc 目录本身就存在，不用再建目录）
 printf "\toption store__path '/etc/frpc_store.json'\n" >> ./package/luci-app-frpc-advanced/root/etc/config/frpc-advanced
-# frpc 二进制（预编译）：最新版 0.72.0 源码编不了（要 Go 1.26，feed 只有 1.23），直接下载官方 arm64 预编译包，解出 frpc 放进 files/，编译时打进固件（/usr/bin/frpc）
-# 目标机 MT7981/MT7986 是 aarch64，用 linux_arm64 包；hash 已核对
+# frpc 二进制（预编译）：新版 frp 源码编不了（要 Go 1.26，feed 只有 1.23），直接下载官方 arm64 预编译包，解出 frpc 放进 files/，编译时打进固件（/usr/bin/frpc）
+# 目标机 MT7981/MT7986 是 aarch64，用 linux_arm64 包
+# 版本编译时拉取最新 release（跟随 releases/latest 跳转解析 tag，不走 API 免限流）；查不到回退到已核对 hash 的 0.72.0
 FRPC_BIN_TMP="$(mktemp -d)"
-FRPC_VER="0.72.0"
-FRPC_SHA256="02180b857480302fd934e9ddbd50fe2f73229f99062f88756abc6de9df5e95cf"
-curl -fsSL -o "$FRPC_BIN_TMP/frp.tar.gz" "https://github.com/fatedier/frp/releases/download/v${FRPC_VER}/frp_${FRPC_VER}_linux_arm64.tar.gz" || { echo "frpc download failed"; exit 1; }
-echo "${FRPC_SHA256}  $FRPC_BIN_TMP/frp.tar.gz" | sha256sum -c - || { echo "frpc sha256 mismatch"; exit 1; }
+FRPC_VER_FALLBACK="0.72.0"
+FRPC_SHA256_FALLBACK="02180b857480302fd934e9ddbd50fe2f73229f99062f88756abc6de9df5e95cf"
+FRPC_VER="$(curl -fsSLI --retry 3 -o /dev/null -w '%{url_effective}' "https://github.com/fatedier/frp/releases/latest" 2>/dev/null | sed -n 's|.*/releases/tag/v\([0-9][^/]*\)$|\1|p')"
+[ -z "$FRPC_VER" ] && FRPC_VER="$FRPC_VER_FALLBACK"
+echo "frpc version: $FRPC_VER"
+curl -fsSL --retry 3 -o "$FRPC_BIN_TMP/frp.tar.gz" "https://github.com/fatedier/frp/releases/download/v${FRPC_VER}/frp_${FRPC_VER}_linux_arm64.tar.gz" || { echo "frpc download failed"; exit 1; }
+if [ "$FRPC_VER" = "$FRPC_VER_FALLBACK" ]; then
+	echo "${FRPC_SHA256_FALLBACK}  $FRPC_BIN_TMP/frp.tar.gz" | sha256sum -c - || { echo "frpc sha256 mismatch"; exit 1; }
+else
+	# 最新版没有预置 hash（官方 release 不提供校验文件），打印实际 sha256 留日志核对
+	echo "frpc sha256: $(sha256sum "$FRPC_BIN_TMP/frp.tar.gz" | cut -d' ' -f1)"
+fi
 tar xzf "$FRPC_BIN_TMP/frp.tar.gz" -C "$FRPC_BIN_TMP"
 mkdir -p ./files/usr/bin
 cp -f "$FRPC_BIN_TMP/frp_${FRPC_VER}_linux_arm64/frpc" ./files/usr/bin/frpc
