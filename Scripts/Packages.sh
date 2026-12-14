@@ -129,8 +129,6 @@ UPDATE_PACKAGE "mt5700m" "LianXia233/luci-app-mt5700m" "main"
 UPDATE_PACKAGE "netmonitor" "LianXia233/luci-app-netmonitor" "main"
 UPDATE_PACKAGE "qmodem-generic" "LianXia233/luci-app-qmodem-generic" "main"
 
-#指定网关：按设备分配固定 IPv4、网关和 DNS（仓库根目录即包本身）
-UPDATE_PACKAGE "luci-app-device-gateway" "huladabang/luci-app-device-gateway" "main"
 
 #更新软件包版本
 UPDATE_VERSION() {
