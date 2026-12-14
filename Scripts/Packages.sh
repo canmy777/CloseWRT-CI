@@ -82,10 +82,10 @@ rm -rf "$FRPC_ADV_TMP"
 printf "\toption store__path '/etc/frpc_store.json'\n" >> ./package/luci-app-frpc-advanced/root/etc/config/frpc-advanced
 # frpc 二进制（预编译）：新版 frp 源码编不了（要 Go 1.26，feed 只有 1.23），直接下载官方 arm64 预编译包，解出 frpc 放进 files/，编译时打进固件（/usr/bin/frpc）
 # 目标机 MT7981/MT7986 是 aarch64，用 linux_arm64 包
-# 版本编译时拉取最新 release（跟随 releases/latest 跳转解析 tag，不走 API 免限流）；查不到回退到已核对 hash 的 0.72.0
+# 版本编译时拉取最新 release（跟随 releases/latest 跳转解析 tag，不走 API 免限流）；查不到回退到已核对 hash 的 0.72.1（0.72.0 有已知漏洞，不要回退到它）
 FRPC_BIN_TMP="$(mktemp -d)"
-FRPC_VER_FALLBACK="0.72.0"
-FRPC_SHA256_FALLBACK="02180b857480302fd934e9ddbd50fe2f73229f99062f88756abc6de9df5e95cf"
+FRPC_VER_FALLBACK="0.72.1"
+FRPC_SHA256_FALLBACK="3e871c34999cc25a20078fe3ccd3e58c6bdd339abe7a07320c5431cb08f0ce2d"
 FRPC_VER="$(curl -fsSLI --retry 3 -o /dev/null -w '%{url_effective}' "https://github.com/fatedier/frp/releases/latest" 2>/dev/null | sed -n 's|.*/releases/tag/v\([0-9][^/]*\)$|\1|p')"
 [ -z "$FRPC_VER" ] && FRPC_VER="$FRPC_VER_FALLBACK"
 echo "frpc version: $FRPC_VER"
